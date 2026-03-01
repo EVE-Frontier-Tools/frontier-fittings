@@ -1,0 +1,45 @@
+[
+   {
+      "family" : "hydrogen",
+      "icon" : "/assets/img/fuels/icon-25791.png",
+      "id" : "eu90fuel",
+      "name" : "EU-90 Fuel",
+      "quality" : 90
+   },
+   {
+      "family" : "crude",
+      "icon" : "/assets/img/fuels/icon-2582418.png",
+      "id" : "d2fuel",
+      "name" : "D2 Fuel",
+      "quality" : 15
+   },
+   {
+      "family" : "crude",
+      "icon" : "/assets/img/fuels/icon-2582417.png",
+      "id" : "d1fuel",
+      "name" : "D1 Fuel",
+      "quality" : 10
+   },
+   {
+      "family" : "hydrogen",
+      "icon" : "/assets/img/fuels/icon-25792.png",
+      "id" : "eu40fuel",
+      "name" : "EU-40 Fuel",
+      "quality" : 40
+   },
+   {
+      "family" : "hydrogen",
+      "icon" : "/assets/img/fuels/icon-25794.png",
+      "id" : "sof40fuel",
+      "name" : "SOF-40 Fuel",
+      "quality" : 40
+   },
+   {
+      "family" : "hydrogen",
+      "icon" : "/assets/img/fuels/icon-25793.png",
+      "id" : "sof80fuel",
+      "name" : "SOF-80 Fuel",
+      "quality" : 80
+   }
+]
+

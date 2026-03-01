@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Credits and source breakdown for Frontier Fittings data feeds, formulas, and third-party integrations."
+    />
+    <title>Credits | Frontier Fittings</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3" />
+    <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/gdpr.js" defer></script>
+  </head>
+  <body>
+    <div class="ambient-grid" aria-hidden="true"></div>
+
+    <div class="shell">
+      <header class="topbar panel">
+        <pre class="topbar-ascii" aria-hidden="true"></pre>
+        <a class="brand" href="/">
+          <span class="brand-mark">
+            <img src="/assets/img/logo-icon.svg" alt="" class="brand-icon" />
+          </span>
+          <span class="brand-text">Frontier Fittings</span>
+        </a>
+        <div class="topbar-right">
+          <a class="action action-ghost topbar-link" href="https://frontiertools.space">Frontier Tools</a>
+          <a class="action action-ghost topbar-link" href="/roadmap.html">Roadmap</a>
+          <a class="action action-ghost topbar-link" href="/gdpr.html">GDPR</a>
+          <a class="action action-ghost topbar-link" href="/">Back To Fitting</a>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero panel reveal visible">
+          <div class="hero-copy">
+            <p class="kicker">Source Attribution</p>
+            <h1>Credits</h1>
+            <p class="hero-text">
+              This page lists the data providers, references, and third-party services used by Frontier Fittings.
+            </p>
+          </div>
+          <aside class="hero-aside">
+            <h2 class="aside-title">Snapshot</h2>
+            <ul class="pulse-list">
+              <li>
+                <span class="pulse-label">Scope</span>
+                <span class="pulse-value">Data + Services</span>
+              </li>
+              <li>
+                <span class="pulse-label">Updated</span>
+                <span class="pulse-value">March 1, 2026</span>
+              </li>
+              <li>
+                <span class="pulse-label">Product</span>
+                <span class="pulse-value">Frontier Fittings</span>
+              </li>
+            </ul>
+          </aside>
+        </section>
+
+        <section class="panel reveal visible legal-panel" aria-label="Primary data feeds">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Primary Data</p>
+              <h2>Live Ship and Module Feeds</h2>
+            </div>
+          </div>
+          <div class="legal-block">
+            <p>These endpoints are used by the server to build the live fitting catalog:</p>
+            <ul>
+              <li>
+                Ships JSON:
+                <a href="https://gamingwithdaopa.ellatha.com/media/evefrontier/ships.json" target="_blank" rel="noreferrer">gamingwithdaopa.ellatha.com/media/evefrontier/ships.json</a>
+              </li>
+              <li>
+                Modules JSON:
+                <a href="https://gamingwithdaopa.ellatha.com/media/evefrontier/modules.json" target="_blank" rel="noreferrer">gamingwithdaopa.ellatha.com/media/evefrontier/modules.json</a>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="panel reveal visible legal-panel" aria-label="Fallback data feed">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Fallback Data</p>
+              <h2>World API Backup and Enrichment</h2>
+            </div>
+          </div>
+          <div class="legal-block">
+            <p>When primary feeds are unavailable, fallback catalog data is pulled from World API:</p>
+            <ul>
+              <li>
+                Base API:
+                <a href="https://world-api-stillness.live.tech.evefrontier.com" target="_blank" rel="noreferrer">world-api-stillness.live.tech.evefrontier.com</a>
+              </li>
+              <li>
+                Types endpoint (paged):
+                <a href="https://world-api-stillness.live.tech.evefrontier.com/v2/types?limit=100&offset=0" target="_blank" rel="noreferrer">/v2/types?limit=100&amp;offset=0</a>
+              </li>
+              <li>
+                Fuel endpoint (used for live fuel metadata and fuel icons):
+                <a href="https://world-api-stillness.live.tech.evefrontier.com/v2/fuels?limit=100&offset=0" target="_blank" rel="noreferrer">/v2/fuels?limit=100&amp;offset=0</a>
+              </li>
+            </ul>
+            <p>As of March 1, 2026, World API provides ship/module records but ship and module <code>iconUrl</code> values are generally empty.</p>
+          </div>
+        </section>
+
+        <section class="panel reveal visible legal-panel" aria-label="Formula sources">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Formula Sources</p>
+              <h2>Jump Range and Fuel Math</h2>
+            </div>
+          </div>
+          <div class="legal-block">
+            <p>Jump/fuel calculations are aligned to EF-Map canonical references:</p>
+            <ul>
+              <li>
+                AI facts:
+                <a href="https://ef-map.com/ai-facts" target="_blank" rel="noreferrer">ef-map.com/ai-facts</a>
+              </li>
+              <li>
+                LLM technical reference:
+                <a href="https://ef-map.com/llms-full.txt" target="_blank" rel="noreferrer">ef-map.com/llms-full.txt</a>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="panel reveal visible legal-panel" aria-label="Asset sources">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Asset Sources</p>
+              <h2>Images, Icons, and Fallback Order</h2>
+            </div>
+          </div>
+          <div class="legal-block">
+            <p>Runtime image/icon resolution order:</p>
+            <ul>
+              <li>
+                Fuel icons: World API fuel type <code>iconUrl</code> from
+                <a href="https://world-api-stillness.live.tech.evefrontier.com/v2/fuels?limit=100&offset=0" target="_blank" rel="noreferrer">/v2/fuels</a>
+              </li>
+              <li>
+                Ship/module fallback CDN:
+                <a href="https://artifacts.evefrontier.com/" target="_blank" rel="noreferrer">artifacts.evefrontier.com</a>
+              </li>
+              <li>
+                Local cached assets in this app:
+                <code>/assets/img/ships</code>, <code>/assets/img/fittings</code>, and <code>/assets/data/module-icon-map.json</code>
+              </li>
+              <li>
+                ESI and EVE image services are not used as primary runtime sources for Frontier fitting assets.
+              </li>
+            </ul>
+            <p>No runtime requests are made to evefrontier.wiki for fitting visuals.</p>
+          </div>
+        </section>
+
+        <section class="panel reveal visible legal-panel" aria-label="Third-party services">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Third-Party Services</p>
+              <h2>Authentication and Runtime</h2>
+            </div>
+          </div>
+          <div class="legal-block">
+            <ul>
+              <li>
+                Discord OAuth and identity:
+                <a href="https://discord.com/developers/docs/topics/oauth2" target="_blank" rel="noreferrer">discord.com OAuth2</a>
+              </li>
+              <li>
+                Discord avatar CDN:
+                <a href="https://cdn.discordapp.com/" target="_blank" rel="noreferrer">cdn.discordapp.com</a>
+              </li>
+              <li>
+                Server framework:
+                <a href="https://expressjs.com/" target="_blank" rel="noreferrer">Express.js</a>
+              </li>
+            </ul>
+            <p>EVE-related IP belongs to CCP Games. Frontier Fittings is a community tool.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer panel">
+        <pre class="footer-ascii" aria-hidden="true"></pre>
+        <p>Frontier Fittings source and attribution directory.</p>
+        <p>EVE-related IP belongs to CCP Games.</p>
+      </footer>
+    </div>
+  </body>
+</html>

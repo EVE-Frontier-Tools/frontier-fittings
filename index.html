@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Frontier Fittings for EVE Frontier: ship fitting planner with module racks, resource checks, and fit exports."
+    />
+    <title>Frontier Fittings | EVE Frontier</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3" />
+    <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="ambient-grid" aria-hidden="true"></div>
+
+    <div class="shell">
+      <header class="topbar panel">
+        <pre class="topbar-ascii" aria-hidden="true"></pre>
+
+        <a class="brand" href="#overview">
+          <span class="brand-mark">
+            <img src="/assets/img/logo-icon.svg" alt="" class="brand-icon" />
+          </span>
+          <span class="brand-text">Frontier Fittings</span>
+        </a>
+
+        <div class="topbar-right">
+          <a class="action action-ghost topbar-link" href="https://frontiertools.space">Frontier Tools</a>
+          <a class="action action-ghost topbar-link" href="/roadmap.html">Roadmap</a>
+          <a class="action action-ghost topbar-link" href="/gdpr.html">GDPR</a>
+          <a class="action action-ghost topbar-link" href="/credits.html">Credits</a>
+          <p class="status-chip" id="fit-status-chip">Nominal</p>
+          <img id="topbar-avatar" class="topbar-avatar hidden" src="" alt="" loading="lazy" decoding="async" />
+        </div>
+      </header>
+
+      <main>
+        <section class="hero panel reveal" id="overview">
+          <div class="hero-copy">
+            <p class="kicker">EVE Frontier Ship Planning</p>
+            <h1>Build, validate, and save fleet-ready fits.</h1>
+            <p class="hero-text">
+              Assemble ship racks, watch resource pressure in real time, and publish portable fit payloads for your tribe.
+            </p>
+
+            <div class="fit-controls">
+              <label class="field">
+                <span class="field-label">Hull Frame</span>
+                <select id="ship-select"></select>
+              </label>
+
+              <article class="ship-intel" aria-live="polite">
+                <p class="ship-intel-label">Hull Intel</p>
+                <p class="ship-intel-copy" id="ship-description">Select a hull to view details.</p>
+              </article>
+
+              <label class="field">
+                <span class="field-label">Fit Name</span>
+                <input id="fit-name" type="text" placeholder="Name this fitting" maxlength="64" />
+              </label>
+
+              <div class="control-row">
+                <button type="button" class="action action-ghost" id="new-fit">New Fit</button>
+                <button type="button" class="action action-solid" id="save-fit">Save Fit</button>
+                <button type="button" class="action action-ghost" id="export-fit">Export</button>
+                <button type="button" class="action action-ghost" id="import-fit">Import</button>
+              </div>
+
+              <div class="auth-row panel">
+                <div>
+                  <p class="field-label">Account</p>
+                  <p class="auth-copy" id="auth-copy">Checking sign-in status...</p>
+                </div>
+                <div class="auth-actions">
+                  <button type="button" class="action action-solid" id="auth-login">Sign In With Discord</button>
+                  <button type="button" class="action action-ghost hidden" id="auth-logout">Sign Out</button>
+                </div>
+              </div>
+
+              <div class="control-row control-row-load">
+                <label class="field-inline">
+                  <span class="field-label">Saved Fits</span>
+                  <select id="saved-fit-select">
+                    <option value="">No saved fits</option>
+                  </select>
+                </label>
+                <button type="button" class="action action-ghost" id="load-fit">Load</button>
+                <button type="button" class="action action-danger" id="delete-fit">Delete</button>
+              </div>
+
+              <p class="fit-message" id="fit-message" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <aside class="hero-aside">
+            <h2 class="aside-title">Fit Snapshot</h2>
+            <ul class="pulse-list">
+              <li>
+                <span class="pulse-label">Hull</span>
+                <span class="pulse-value" id="snapshot-hull">-</span>
+              </li>
+              <li>
+                <span class="pulse-label">Slot Layout</span>
+                <span class="pulse-value" id="snapshot-slots">-</span>
+              </li>
+              <li>
+                <span class="pulse-label">Rack Fill</span>
+                <span class="pulse-value" id="snapshot-fill">-</span>
+              </li>
+              <li>
+                <span class="pulse-label">Resource Load</span>
+                <span class="pulse-value" id="snapshot-load">-</span>
+              </li>
+              <li>
+                <span class="pulse-label">Updated</span>
+                <span class="pulse-value" id="snapshot-updated">-</span>
+              </li>
+            </ul>
+            <div class="ascii-block">
+              <div class="fit-visualizer" id="fit-visualizer" aria-label="Fit visualization">
+                <div class="fit-visual-stage" id="fit-visual-stage">
+                  <div class="fit-visual-ring" aria-hidden="true"></div>
+
+                  <ul class="fit-slot-track fit-slot-track-high" id="fit-high-slots" aria-label="High slot visualization"></ul>
+                  <ul class="fit-slot-track fit-slot-track-mid" id="fit-mid-slots" aria-label="Mid slot visualization"></ul>
+                  <ul class="fit-slot-track fit-slot-track-low" id="fit-low-slots" aria-label="Low slot visualization"></ul>
+                  <ul class="fit-slot-track fit-slot-track-engine" id="fit-engine-slots" aria-label="Engine slot visualization"></ul>
+
+                  <figure class="fit-ship-core" id="fit-ship-core" aria-label="Ship preview">
+                    <img id="fit-ship-image" alt="" loading="lazy" decoding="async" />
+                    <figcaption class="fit-ship-fallback" id="fit-ship-fallback">SHIP</figcaption>
+                  </figure>
+                </div>
+              </div>
+              <ul class="fit-legend" aria-label="Slot legend">
+                <li class="high"><span class="fit-legend-dot"></span>High</li>
+                <li class="mid"><span class="fit-legend-dot"></span>Medium</li>
+                <li class="low"><span class="fit-legend-dot"></span>Low</li>
+                <li class="engine"><span class="fit-legend-dot"></span>Engine</li>
+              </ul>
+              <pre class="snapshot-ascii" aria-hidden="true"></pre>
+            </div>
+          </aside>
+        </section>
+
+        <section class="metrics reveal" aria-label="Current fit metrics">
+          <article class="metric panel">
+            <pre class="metric-ascii-layer" aria-hidden="true"></pre>
+            <p class="metric-label">Hull Class</p>
+            <p class="metric-value" id="metric-hull">-</p>
+          </article>
+
+          <article class="metric panel">
+            <pre class="metric-ascii-layer" aria-hidden="true"></pre>
+            <p class="metric-label">Slot Matrix</p>
+            <p class="metric-value" id="metric-slots">-</p>
+          </article>
+
+          <article class="metric panel">
+            <pre class="metric-ascii-layer" aria-hidden="true"></pre>
+            <p class="metric-label">Fit Condition</p>
+            <p class="metric-value" id="metric-condition">-</p>
+          </article>
+        </section>
+
+        <section class="workspace">
+          <section class="rack panel reveal" id="fitting-racks" aria-label="Ship racks">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">Rack Layout</p>
+                <h2>Module Slots</h2>
+              </div>
+              <div class="panel-actions">
+                <button type="button" class="action action-ghost" id="clear-all-slots">Clear All</button>
+              </div>
+            </div>
+            <div id="rack-grid" class="rack-grid"></div>
+          </section>
+
+          <aside class="side-column" id="side-column">
+            <section class="stats panel reveal" id="fit-stats" aria-label="Derived fitting stats">
+              <div class="panel-head compact">
+                <div>
+                  <p class="panel-kicker">Derived Telemetry</p>
+                  <h2>Fit Statistics</h2>
+                </div>
+              </div>
+
+              <div class="resource-grid">
+                <article class="resource-row">
+                  <div class="resource-head">
+                    <p>CPU</p>
+                    <p id="cpu-usage">-</p>
+                  </div>
+                  <div class="resource-track"><span id="cpu-bar"></span></div>
+                </article>
+
+                <article class="resource-row">
+                  <div class="resource-head">
+                    <p>Powergrid</p>
+                    <p id="pg-usage">-</p>
+                  </div>
+                  <div class="resource-track"><span id="pg-bar"></span></div>
+                </article>
+
+                <article class="resource-row">
+                  <div class="resource-head">
+                    <p>Capacitor Draw</p>
+                    <p id="cap-usage">-</p>
+                  </div>
+                  <div class="resource-track"><span id="cap-bar"></span></div>
+                </article>
+              </div>
+
+              <section class="fuel-section" aria-label="Fuel and jump planning">
+                <div class="fuel-controls">
+                  <label class="field-inline">
+                    <span class="field-label">Fuel Type</span>
+                    <select id="fuel-select"></select>
+                  </label>
+                  <label class="field-inline">
+                    <span class="field-label">Fuel Loaded</span>
+                    <input id="fuel-units" type="number" min="0" step="1" value="0" />
+                  </label>
+                </div>
+                <div class="fuel-readout">
+                  <img id="fuel-icon" class="fuel-icon hidden" alt="" loading="lazy" decoding="async" />
+                  <p class="fuel-line">Quality <span id="fuel-quality">-</span></p>
+                  <p class="fuel-line">Family <span id="fuel-family">-</span></p>
+                  <p class="fuel-line">Capacity <span id="fuel-capacity">-</span></p>
+                  <p class="fuel-line">Engine <span id="jump-engine">-</span></p>
+                  <p class="fuel-line">Jump Range <span id="jump-range">-</span></p>
+                </div>
+              </section>
+
+              <div class="stat-grid">
+                <article class="stat-box">
+                  <p class="stat-label">DPS</p>
+                  <p class="stat-value" id="stat-dps">-</p>
+                </article>
+                <article class="stat-box">
+                  <p class="stat-label">Volley</p>
+                  <p class="stat-value" id="stat-volley">-</p>
+                </article>
+                <article class="stat-box">
+                  <p class="stat-label">EHP</p>
+                  <p class="stat-value" id="stat-ehp">-</p>
+                </article>
+                <article class="stat-box">
+                  <p class="stat-label">Speed</p>
+                  <p class="stat-value" id="stat-speed">-</p>
+                </article>
+                <article class="stat-box">
+                  <p class="stat-label">Cap Delta</p>
+                  <p class="stat-value" id="stat-cap-delta">-</p>
+                </article>
+                <article class="stat-box">
+                  <p class="stat-label">Peak Recharge</p>
+                  <p class="stat-value" id="stat-cap-peak">-</p>
+                </article>
+              </div>
+
+              <section class="resistance-section" aria-label="Resistance profile">
+                <h3>Resistance Profile</h3>
+                <table class="resistance-table">
+                  <thead>
+                    <tr>
+                      <th>Layer</th>
+                      <th>EM</th>
+                      <th>Therm</th>
+                      <th>Kin</th>
+                      <th>Exp</th>
+                    </tr>
+                  </thead>
+                  <tbody id="resistance-table-body"></tbody>
+                </table>
+              </section>
+
+              <section class="warnings" aria-label="Fit warnings">
+                <h3>Warnings</h3>
+                <ul id="fit-warnings"></ul>
+              </section>
+            </section>
+
+            <section class="library panel reveal" id="module-library" aria-label="Module library">
+              <div class="panel-head compact">
+                <div>
+                  <p class="panel-kicker">Module Library</p>
+                  <h2>Quick Fit</h2>
+                </div>
+              </div>
+
+              <div class="library-filters">
+                <div class="segmented" role="tablist" aria-label="Slot filter" id="module-filter-group">
+                  <button type="button" class="segment active" data-slot-filter="all">All</button>
+                  <button type="button" class="segment" data-slot-filter="high">High</button>
+                  <button type="button" class="segment" data-slot-filter="mid">Mid</button>
+                  <button type="button" class="segment" data-slot-filter="low">Low</button>
+                  <button type="button" class="segment" data-slot-filter="engine">Engine</button>
+                </div>
+
+                <label class="field field-search">
+                  <span class="field-label sr-only">Search modules</span>
+                  <input id="module-search" type="search" placeholder="Search modules" />
+                </label>
+              </div>
+
+              <ul id="module-list" class="module-list"></ul>
+            </section>
+          </aside>
+        </section>
+      </main>
+
+      <footer class="footer panel">
+        <pre class="footer-ascii" aria-hidden="true"></pre>
+        <p>Frontier Fittings for EVE Frontier operations.</p>
+        <p>EVE-related IP belongs to CCP Games.</p>
+      </footer>
+    </div>
+
+    <div class="import-modal-overlay hidden" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+      <section class="import-modal panel">
+        <div class="import-modal-head">
+          <div>
+            <p class="panel-kicker">Transfer Fit</p>
+            <h2 id="import-modal-title">Import Fit</h2>
+          </div>
+          <button type="button" class="action action-ghost" id="import-close">Close</button>
+        </div>
+        <label class="field">
+          <span class="field-label">Fit Data</span>
+          <textarea
+            id="import-input"
+            class="import-input"
+            placeholder="Paste game fit text, fit URL, token, or JSON payload"
+            spellcheck="false"
+            rows="7"
+          ></textarea>
+        </label>
+        <p class="import-hint">Accepts game fit text, URL hash token, compact token, or full JSON payload.</p>
+        <div class="control-row">
+          <button type="button" class="action action-ghost" id="import-cancel">Cancel</button>
+          <button type="button" class="action action-solid" id="import-apply">Import Fit</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="import-modal-overlay hidden" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+      <section class="import-modal panel">
+        <div class="import-modal-head">
+          <div>
+            <p class="panel-kicker">Transfer Fit</p>
+            <h2 id="export-modal-title">Export Fit</h2>
+          </div>
+          <button type="button" class="action action-ghost" id="export-close">Close</button>
+        </div>
+        <div class="segmented export-mode-group" role="tablist" aria-label="Export mode" id="export-mode-group">
+          <button type="button" class="segment active" data-export-mode="fit">Fit Text</button>
+          <button type="button" class="segment" data-export-mode="link">Share Link</button>
+        </div>
+        <label class="field">
+          <span class="field-label">Export Output</span>
+          <textarea id="export-output" class="import-input export-output" spellcheck="false" rows="8" readonly></textarea>
+        </label>
+        <p class="import-hint" id="export-hint">Game-style fitting text suitable for copy/paste.</p>
+        <div class="control-row">
+          <button type="button" class="action action-ghost" id="export-cancel">Cancel</button>
+          <button type="button" class="action action-solid" id="export-copy">Copy</button>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

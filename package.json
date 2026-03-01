@@ -1,0 +1,17 @@
+{
+  "name": "frontier-fittings",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontier Fittings tool for EVE Frontier",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "compression": "^1.8.1",
+    "express": "^4.21.2"
+  }
+}
